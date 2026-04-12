@@ -19,14 +19,14 @@
         <!-- RIGHT SIDE -->
         <div class="flex items-center gap-4">
 
-            <!-- Beta Button -->
-            <NuxtLink v-if="betaButton" to="/coming_soon"
+            <!-- Beta Button (Only for Guest) -->
+            <NuxtLink v-if="betaButton && !auth.isAuthenticated.value" to="/coming_soon"
                 class="hidden md:inline-flex bg-blue-600 text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-blue-500 transition-all duration-300 hover:scale-105 shadow-lg shadow-blue-600/20">
                 Join Beta
             </NuxtLink>
 
-            <!-- Notification Bell -->
-            <div class="relative group">
+            <!-- Notification Bell (Only for Auth) -->
+            <div v-if="auth.isAuthenticated.value" class="relative group">
                 <div class="relative cursor-pointer h-9 w-9 rounded-xl flex items-center justify-center transition-all"
                   :style="{ backgroundColor: 'var(--icon-bg)' }">
                     <i class="fa-regular fa-bell text-base transition-colors" :style="{ color: 'var(--icon-text)' }"></i>
@@ -46,16 +46,6 @@
                             <p class="text-[10px] mt-1" :style="{ color: 'var(--text-muted)' }">username.porichoy.in is now published.</p>
                             <p class="text-[9px] mt-1" :style="{ color: 'var(--text-dimmed)' }">2 min ago</p>
                         </div>
-                        <div class="px-4 py-3 hover:bg-blue-500/[0.06] transition cursor-pointer">
-                            <p class="text-[12px] font-medium" :style="{ color: 'var(--text-secondary)' }">📄 Resume downloaded</p>
-                            <p class="text-[10px] mt-1" :style="{ color: 'var(--text-muted)' }">Someone downloaded your resume.</p>
-                            <p class="text-[9px] mt-1" :style="{ color: 'var(--text-dimmed)' }">1 hour ago</p>
-                        </div>
-                        <div class="px-4 py-3 hover:bg-blue-500/[0.06] transition cursor-pointer">
-                            <p class="text-[12px] font-medium" :style="{ color: 'var(--text-secondary)' }">🚀 Upgrade to Pro</p>
-                            <p class="text-[10px] mt-1" :style="{ color: 'var(--text-muted)' }">Unlock premium templates and analytics.</p>
-                            <p class="text-[9px] mt-1" :style="{ color: 'var(--text-dimmed)' }">Yesterday</p>
-                        </div>
                     </div>
                     <div class="px-4 py-3 text-center" :style="{ borderTop: '1px solid var(--border)' }">
                         <a href="/notifications" class="text-[11px] text-blue-400 font-medium hover:underline">View all notifications</a>
@@ -70,21 +60,37 @@
                 <i :class="[isDark ? 'fas fa-moon text-blue-400' : 'fas fa-sun text-amber-400', 'text-base transition-all duration-300 group-hover/dm:rotate-12']"></i>
             </button>
 
-            <!-- Profile Dropdown -->
-            <div v-if="profile" class="relative group">
-                <div class="w-9 h-9 rounded-xl overflow-hidden cursor-pointer ring-2 ring-transparent group-hover:ring-blue-500/50 transition-all flex items-center justify-center"
+            <!-- Login Button (Guest) -->
+            <NuxtLink v-if="!auth.isAuthenticated.value" to="/auth/login"
+              class="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-widest border border-gray-200 hover:bg-gray-50 transition-all"
+              :style="{ color: 'var(--text-primary)' }">
+              Login
+            </NuxtLink>
+
+            <!-- Profile Dropdown (Auth) -->
+            <div v-else class="relative group">
+                <div class="w-9 h-9 rounded-xl overflow-hidden cursor-pointer ring-2 ring-transparent group-hover:ring-blue-500/50 transition-all flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 text-[10px] text-white font-black"
                   :style="{ backgroundColor: 'var(--icon-bg)' }">
-                    <img :src="profile.avatar" :alt="profile.name + ' Profile Icon'" class="w-full h-full object-cover" />
+                    <span v-if="!auth.user.value?.avatar">{{ userInitials }}</span>
+                    <img v-else :src="auth.user.value.avatar" class="w-full h-full object-cover" />
                 </div>
                 <div class="absolute right-0 mt-3 w-48 rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50"
                   :style="{ backgroundColor: 'var(--dropdown-bg)', border: '1px solid var(--border)' }">
-                    <NuxtLink to="/settings" class="block px-4 py-2.5 text-[12px] transition-colors rounded-t-xl hover:bg-blue-500/10"
+                    <div class="px-4 py-3 border-b" :style="{ borderColor: 'var(--border)' }">
+                      <p class="text-[11px] font-black uppercase truncate" :style="{ color: 'var(--text-primary)' }">{{ auth.user.value?.full_name }}</p>
+                      <p class="text-[9px] font-bold text-blue-400 uppercase tracking-tighter">{{ auth.user.value?.plan }} tier</p>
+                    </div>
+                    <NuxtLink to="/profile" class="block px-4 py-2.5 text-[12px] transition-colors hover:bg-blue-500/10"
+                      :style="{ color: 'var(--text-secondary)' }">
+                        <i class="fas fa-user-circle text-[10px] mr-2" :style="{ color: 'var(--text-muted)' }"></i> Profile
+                    </NuxtLink>
+                    <NuxtLink to="/settings" class="block px-4 py-2.5 text-[12px] transition-colors hover:bg-blue-500/10"
                       :style="{ color: 'var(--text-secondary)' }">
                         <i class="fas fa-gear text-[10px] mr-2" :style="{ color: 'var(--text-muted)' }"></i> Settings
                     </NuxtLink>
-                    <NuxtLink to="/coming-soon" class="block px-4 py-2.5 hover:bg-red-500/10 text-[12px] text-red-400/60 hover:text-red-400 transition-colors rounded-b-xl">
+                    <button @click="auth.logout()" class="w-full text-left px-4 py-2.5 hover:bg-red-500/10 text-[12px] text-red-400/60 hover:text-red-400 transition-colors rounded-b-xl">
                         <i class="fas fa-sign-out-alt text-[10px] mr-2"></i> Logout
-                    </NuxtLink>
+                    </button>
                 </div>
             </div>
         </div>
@@ -93,13 +99,19 @@
 
 <script setup>
 import { useTheme } from '~/composables/useTheme'
+import { useAuth } from '~/composables/useAuth'
 
 defineProps({
     showLogo: { type: Boolean, default: true },
     betaButton: { type: Boolean, default: false },
-    navItems: { type: Object, default: () => ({ comingSoon: false, betaAccess: false }) },
-    profile: { type: Object, default: null }
+    navItems: { type: Object, default: () => ({ comingSoon: false, betaAccess: false }) }
 })
 
 const { isDark, toggleTheme } = useTheme()
+const auth = useAuth()
+
+const userInitials = computed(() => {
+  const name = auth.user.value?.full_name || auth.user.value?.email || 'U'
+  return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+})
 </script>

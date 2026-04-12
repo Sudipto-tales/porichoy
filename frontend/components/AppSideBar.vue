@@ -121,6 +121,7 @@ const navigationGroups = [
 ]
 
 const bottomNav = [
+  { label: 'Profile', icon: 'fa-solid fa-user-circle', to: '/profile' },
   { label: 'Settings', icon: 'fa-solid fa-gear', to: '/settings' }
 ]
 </script>
